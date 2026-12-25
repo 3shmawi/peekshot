@@ -76,6 +76,13 @@ class _SheetHostState extends State<_SheetHost> {
   Widget build(BuildContext context) => const HomePage();
 }
 
+/// Makes the goldens the same on macOS and Linux. Glyph edges normally come
+/// from the OS font rasteriser (CoreText / FreeType), and every text box ends
+/// up with a different 1px outline. Under a perspective matrix Skia fills the
+/// glyph outlines itself, the same way everywhere. 1e-12 is far below what
+/// moves a pixel, but it must not be exactly 0.
+final _textAsPaths = Matrix4.identity()..setEntry(3, 0, 1e-12);
+
 void main() {
   setUp(() {
     PackageInfo.setMockInitialValues(
@@ -97,19 +104,22 @@ void main() {
             ..devicePixelRatio = 2;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            AppUi.testWrap(
-              ScreenUtilInit(
-                designSize: AppDimens.designSize,
-                builder: (context, _) => MaterialApp(
-                  debugShowCheckedModeBanner: false,
-                  locale: Locale(locale),
-                  theme: AppTheme.light,
-                  darkTheme: AppTheme.dark,
-                  themeMode: mode,
-                  localizationsDelegates:
-                      AppLocalizations.localizationsDelegates,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  home: build(),
+            Transform(
+              transform: _textAsPaths,
+              child: AppUi.testWrap(
+                ScreenUtilInit(
+                  designSize: AppDimens.designSize,
+                  builder: (context, _) => MaterialApp(
+                    debugShowCheckedModeBanner: false,
+                    locale: Locale(locale),
+                    theme: AppTheme.light,
+                    darkTheme: AppTheme.dark,
+                    themeMode: mode,
+                    localizationsDelegates:
+                        AppLocalizations.localizationsDelegates,
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    home: build(),
+                  ),
                 ),
               ),
             ),
