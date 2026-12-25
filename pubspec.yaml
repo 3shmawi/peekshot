@@ -10,7 +10,7 @@ dependencies:
   cupertino_icons: ^2.0.0
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.2
+  flutter_bloc: ^9.1.4
   flutter_localizations:
     sdk: flutter
   flutter_screenutil: ^5.9.3
@@ -29,9 +29,9 @@ dev_dependencies:
     sdk: flutter
   flutter_driver:
     sdk: flutter
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
   mocktail: ^1.0.5
-  bloc_test: ^10.0.1
+  bloc_test: ^10.0.2
   sentry_dart_plugin: ^3.9.0
   flutter_native_splash: ^2.4.8
   flutter_flavorizr: ^2.6.0
