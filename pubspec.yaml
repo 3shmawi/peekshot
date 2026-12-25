@@ -6,6 +6,10 @@ version: 0.1.0+1
 environment:
   sdk: ^3.13.7
 
+# One dependency resolution for the app and its packages.
+workspace:
+  - packages/peekshot_link
+
 dependencies:
   cupertino_icons: ^2.0.0
   flutter:
@@ -17,6 +21,8 @@ dependencies:
   go_router: ^18.2.1
   in_app_review: ^2.0.12
   intl: ^0.20.3
+  peekshot_link:
+    path: packages/peekshot_link
   package_info_plus: ^10.2.2
   sentry_flutter: ^10.10.0
   shared_preferences: ^2.5.6
