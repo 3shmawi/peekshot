@@ -5,7 +5,11 @@ we checked. Check the **weights and training data**, not just the code. No AGPL 
 marked research-only.
 
 ## In use
-None yet. A row moves here in the PR that adds it.
+| What | Licence | Used for |
+|---|---|---|
+| `crypto` (Dart team) | BSD-3-Clause | Signing messages in `packages/peekshot_link` |
+
+Models move here in the PR that adds them.
 
 ## Cleared for the PoC (checked 2026-12-25)
 | What | Licence | Where checked |
