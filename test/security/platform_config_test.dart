@@ -12,6 +12,15 @@ void main() {
       expect(manifest, isNot(contains('usesCleartextTraffic="true"')));
     });
 
+    test('release builds may open sockets (matches need them)', () {
+      expect(
+        manifest,
+        contains(
+          '<uses-permission android:name="android.permission.INTERNET"/>',
+        ),
+      );
+    });
+
     test('release builds are not debuggable', () {
       expect(manifest, isNot(contains('android:debuggable="true"')));
     });
@@ -37,6 +46,14 @@ void main() {
     bool has(String key, String value) =>
         RegExp('<key>${RegExp.escape(key)}</key>\\s*${RegExp.escape(value)}')
             .hasMatch(plist);
+
+    test('explains the local network prompt', () {
+      expect(
+        RegExp(r'<key>NSLocalNetworkUsageDescription</key>\s*<string>[^<]{20,}')
+            .hasMatch(plist),
+        isTrue,
+      );
+    });
 
     test('declares exempt encryption (no export question per build)', () {
       expect(has('ITSAppUsesNonExemptEncryption', '<false/>'), isTrue);
