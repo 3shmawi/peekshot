@@ -8,6 +8,8 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - build/**
+    # Its own app with its own checks (.github/workflows/poc.yml).
+    - poc/**
     - android/**
     - ios/**
   language:
