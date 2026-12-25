@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:peekshot/core/privacy/consent_sheet.dart';
 import 'package:peekshot/core/router/app_router.dart';
 import 'package:peekshot/core/theme/app_dimens.dart';
 import 'package:peekshot/core/theme/app_theme.dart';
 import 'package:peekshot/core/update/app_update_listener.dart';
-import 'package:peekshot/core/widgets/offline_banner.dart';
 import 'package:peekshot/features/settings/domain/entities/app_settings.dart';
 import 'package:peekshot/l10n/l10n.dart';
 
@@ -32,11 +30,8 @@ class AppShell extends StatelessWidget {
         locale: settings.locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => AppUpdateListener(
-          child: ConsentListener(
-            child: OfflineBanner(child: child ?? const SizedBox.shrink()),
-          ),
-        ),
+        builder: (context, child) =>
+            AppUpdateListener(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

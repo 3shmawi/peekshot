@@ -9,6 +9,7 @@ Security is tested, not assumed. Three layers run on every pull request.
 | `platform_config_test.dart` | cleartext HTTP, debuggable releases, extra exported Android activities, disabled iOS App Transport Security |
 | `workflow_secrets_test.dart` | secrets pasted into CI scripts, a key written to a file without `scripts/mask_secrets.sh`, `set -x`, actions not pinned to a commit |
 | `deep_link_test.dart` | crafted/unknown deep links crashing the app or reaching unexpected screens; open redirects via query parameters |
+| `offline_test.dart` | an analytics or hosted-backend SDK coming back into the app |
 | `agent_driver_test.dart` | the Flutter Driver extension (agents tapping the app, `test_driver/agent_app.dart`) reaching a store build: nothing under `lib/` may import `flutter_driver` |
 
 ## 2. CI `security` job
@@ -49,9 +50,6 @@ would be printed in full by any tool that echoes it in an error.
 - Never `set -x`, `curl -v` or "print the config to debug" in CI.
 - Env files are checked by `./scripts/check_env.sh`, which prints key
   **names** only (empty / wrong kind), never values.
-- `POSTHOG_PERSONAL_API_KEY` (scope `project:read`) stays in
-  `~/.app-secrets/shared.env` on your Mac; it is never uploaded to CI or put
-  in `env/*.json`. Only the project key (`phc_…`, publishable) goes there.
 - A secret's value must not be a common word: GitHub stars out that text
   everywhere in every log. That's why new Android keystores use the alias
   `<repo>-upload`, not `upload` (which turned "Keep the AAB for a manual
@@ -74,7 +72,12 @@ would be printed in full by any tool that echoes it in an error.
   file names, step outputs) goes through `env:` and is quoted.
 
 ## Monitoring: only real bugs
-Monitoring (Sentry, or Clarity's `app_error`) receives bugs, not noise. In
+Sentry gets crash and error reports only (`Monitoring.configure`, tested):
+no sessions, traces, screenshots, view hierarchy, replay or user data. Never
+put player names, camera data or clothing signatures in errors, tags or
+breadcrumbs. `test/security/offline_test.dart` keeps analytics out.
+
+Monitoring (Sentry, crash and error reports only) receives bugs, not noise. In
 the first apps made with the kit, nearly every Sentry crash and 504 came
 from Google's test devices, and real phones sent only outages
 (kit CHANGELOG, 2026-11-24).
@@ -85,8 +88,7 @@ from Google's test devices, and real phones sent only outages
   real phone's name such as `OnePlus8Pro`). The system setting
   `firebase.test.lab` is `"true"` there (Firebase Test Lab docs);
   `TestDevice.detect()` asks `MainActivity` on the `app/device` channel at
-  start. There, monitoring is not started (no native crash reports either)
-  and analytics stays off.
+  start. There, monitoring is not started (no native crash reports either).
 - **Outages are not bugs** (`isOutage` in `core/network/app_failure.dart`):
   no network, a timeout, or a gateway or server that answered 502/503/504
   (`backendOutage` in `core/backend/backend_errors.dart`, `apiOutage` in

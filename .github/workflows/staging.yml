@@ -89,7 +89,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$ENV_STAGING_JSON" ]; then printf '%s' "$ENV_STAGING_JSON" > env/staging.json; else echo "::warning::ENV_STAGING_JSON secret not set — building with empty keys (no analytics, crash reports or backend). Run tool/setup_secrets.sh"; cp env/example.json env/staging.json; fi
+          if [ -n "$ENV_STAGING_JSON" ]; then printf '%s' "$ENV_STAGING_JSON" > env/staging.json; else echo "::warning::ENV_STAGING_JSON secret not set — building with empty keys (no crash reports). Run tool/setup_secrets.sh"; cp env/example.json env/staging.json; fi
           ./scripts/check_env.sh env/staging.json
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
           {
@@ -215,7 +215,7 @@ jobs:
         env:
           ENV_STAGING_JSON: ${{ secrets.ENV_STAGING_JSON }}
         run: |
-          if [ -n "$ENV_STAGING_JSON" ]; then printf '%s' "$ENV_STAGING_JSON" > env/staging.json; else echo "::warning::ENV_STAGING_JSON secret not set — building with empty keys (no analytics, crash reports or backend). Run tool/setup_secrets.sh"; cp env/example.json env/staging.json; fi
+          if [ -n "$ENV_STAGING_JSON" ]; then printf '%s' "$ENV_STAGING_JSON" > env/staging.json; else echo "::warning::ENV_STAGING_JSON secret not set — building with empty keys (no crash reports). Run tool/setup_secrets.sh"; cp env/example.json env/staging.json; fi
           ./scripts/check_env.sh env/staging.json
           flutter pub get
           flutter gen-l10n

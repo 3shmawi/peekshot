@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:peekshot/core/analytics/analytics.dart';
 import 'package:peekshot/core/device/test_device.dart';
 
 void main() {
@@ -64,12 +63,6 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       await TestDevice.detect();
       expect(TestDevice.isTestLab, isFalse);
-    });
-
-    test('analytics stays off on a test device', () async {
-      TestDevice.isTestLab = true;
-      await Analytics.init();
-      expect(Analytics.isEnabled, isFalse);
     });
   });
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:peekshot/core/analytics/analytics.dart';
 import 'package:peekshot/core/monitoring/monitoring.dart';
 import 'package:peekshot/core/router/app_routes.dart';
 import 'package:peekshot/core/router/not_found_page.dart';
@@ -15,13 +14,10 @@ final appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: AppRoutes.home,
   // Root navigator only. Tabs added later (StatefulShellBranch) need their
-  // own `observers: Analytics.navigatorObservers` to be tracked.
-  observers: [
-    ...Monitoring.navigatorObservers,
-    ...Analytics.navigatorObservers,
-  ],
-  // Every route has a `name`: it is the screen name in analytics ($screen)
-  // and monitoring. Without one a nested route reports only its own path
+  // own `observers: Monitoring.navigatorObservers` to be tracked.
+  observers: Monitoring.navigatorObservers,
+  // Every route has a `name`: it is the screen name in monitoring.
+  // Without one a nested route reports only its own path
   // piece (e.g. ':exerciseId'). Names are stable; never put ids in them.
   routes: [
     GoRoute(

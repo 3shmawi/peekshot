@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Says which app keys are missing from an env file, so a build without
-# analytics, crash reports or a backend is never a silent surprise.
+# crash reports is never a silent surprise.
 #
 #   scripts/check_env.sh env/prod.json
 #   scripts/check_env.sh env/prod.json --strict   exit 1 if anything is wrong
@@ -31,35 +31,15 @@ fi
 
 value() { jq -r --arg k "$1" '.[$k] // "" | tostring' "$file"; }
 
-need=(POSTHOG_API_KEY POSTHOG_HOST)
-if grep -q '^  cloud_firestore:' pubspec.yaml 2>/dev/null; then
-  need+=(FIREBASE_PROJECT_ID FIREBASE_MESSAGING_SENDER_ID FIREBASE_ANDROID_API_KEY FIREBASE_ANDROID_APP_ID FIREBASE_IOS_API_KEY FIREBASE_IOS_APP_ID)
-else
-  need+=(SUPABASE_URL SUPABASE_PUBLISHABLE_KEY)
-fi
-grep -q '^  sentry_flutter:' pubspec.yaml 2>/dev/null && need+=(SENTRY_DSN)
-grep -q '^  clarity_flutter:' pubspec.yaml 2>/dev/null && need+=(CLARITY_PROJECT_ID)
+need=(SENTRY_DSN)
 
 missing=()
 for key in "${need[@]}"; do
   [ -n "$(value "$key")" ] || missing+=("$key")
 done
 if [ ${#missing[@]} -gt 0 ]; then
-  warn "empty: ${missing[*]} — those services are off in this build (fill env/*.json, then tool/setup_secrets.sh)"
+  warn "empty: ${missing[*]} — crash reports are off in this build (fill env/*.json, then tool/setup_secrets.sh)"
 fi
 
-# PostHog: the project key starts with phc_. A personal key (phx_) or a
-# key from the other region is accepted by the app but every event is dropped.
-posthog_key=$(value POSTHOG_API_KEY)
-if [ -n "$posthog_key" ] && [ "${posthog_key#phc_}" = "$posthog_key" ]; then
-  warn "POSTHOG_API_KEY is not a project API key (should start with phc_) — PostHog drops every event"
-fi
-case "$(value POSTHOG_HOST)" in
-  ''|https://eu.i.posthog.com|https://us.i.posthog.com) ;;
-  https://eu.posthog.com|https://us.posthog.com|https://app.posthog.com)
-    warn "POSTHOG_HOST is the dashboard address; the app must send to https://eu.i.posthog.com or https://us.i.posthog.com" ;;
-  https://*) ;; # self-hosted or a reverse proxy
-  *) warn "POSTHOG_HOST must start with https://" ;;
-esac
 if $strict && [ "$problems" -gt 0 ]; then exit 1; fi
 exit 0

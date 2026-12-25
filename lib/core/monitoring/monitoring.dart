@@ -7,7 +7,11 @@ import 'package:peekshot/core/device/test_device.dart';
 import 'package:peekshot/core/network/app_failure.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-/// Crash, error and performance monitoring — backed by Sentry.
+/// Crash and error reports only — backed by Sentry. No sessions, performance
+/// traces, screenshots, view hierarchy, session replay or user data.
+///
+/// Never put player names, camera data or clothing signatures in errors,
+/// tags or breadcrumbs.
 ///
 /// The rest of the app only talks to [Monitoring], so switching or adding a
 /// provider means changing this one file. Disabled until `SENTRY_DSN` is set.
@@ -22,16 +26,32 @@ abstract final class Monitoring {
       runApp(await appBuilder());
       return;
     }
-    await SentryFlutter.init((options) {
-      options
-        ..dsn = Env.sentryDsn
-        ..environment = AppFlavor.current.name
-        ..tracesSampleRate = AppFlavor.current.isProd ? 0.2 : 1.0
-        ..sendDefaultPii = false
-        // No network, or a server that is down for a moment, is not a
-        // bug: also drop the ones Sentry catches by itself (isOutage).
-        ..beforeSend = dropOutages;
-    }, appRunner: () async => runApp(SentryWidget(child: await appBuilder())));
+    await SentryFlutter.init(
+      configure,
+      appRunner: () async => runApp(SentryWidget(child: await appBuilder())),
+    );
+  }
+
+  /// Everything Sentry may send: crash and error reports.
+  @visibleForTesting
+  static void configure(SentryFlutterOptions options) {
+    options
+      ..dsn = Env.sentryDsn
+      ..environment = AppFlavor.current.name
+      ..sendDefaultPii = false
+      ..enableAutoSessionTracking = false
+      ..attachScreenshot = false
+      ..attachViewHierarchy = false
+      ..enablePrintBreadcrumbs = false
+      ..enableUserInteractionBreadcrumbs = false
+      ..enableUserInteractionTracing = false
+      ..enableAutoPerformanceTracing = false
+      // Session replay off.
+      ..replay.sessionSampleRate = 0
+      ..replay.onErrorSampleRate = 0
+      // No network, or a server that is down for a moment, is not a
+      // bug: also drop the ones Sentry catches by itself (isOutage).
+      ..beforeSend = dropOutages;
   }
 
   /// Sentry's `beforeSend`: drops events whose error is an outage.
@@ -54,14 +74,6 @@ abstract final class Monitoring {
       return;
     }
     await Sentry.captureException(error, stackTrace: stackTrace);
-  }
-
-  /// Ties errors to the signed-in user (call with `null` on sign-out).
-  static Future<void> setUser(String? id) async {
-    if (!_enabled) return;
-    await Sentry.configureScope(
-      (scope) => scope.setUser(id == null ? null : SentryUser(id: id)),
-    );
   }
 
   static List<NavigatorObserver> get navigatorObservers =>

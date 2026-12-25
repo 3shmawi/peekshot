@@ -12,7 +12,7 @@ void main() {
     ],
   ];
 
-  test('every route has a unique name (its analytics screen name)', () {
+  test('every route has a unique name (its monitoring screen name)', () {
     final routes = allRoutes(appRouter.configuration.routes);
     expect(routes, isNotEmpty);
     final names = [for (final route in routes) route.name];

@@ -3,7 +3,6 @@ import 'package:peekshot/core/adaptive/adaptive.dart';
 import 'package:peekshot/core/theme/app_dimens.dart';
 import 'package:peekshot/core/ui/app_ui.dart';
 import 'package:peekshot/features/settings/domain/entities/app_settings.dart';
-import 'package:peekshot/features/settings/presentation/widgets/settings_module_sections.dart';
 import 'package:peekshot/features/settings/presentation/widgets/settings_tiles.dart';
 import 'package:peekshot/l10n/l10n.dart';
 
@@ -101,7 +100,6 @@ class SettingsView extends StatelessWidget {
               ),
             ],
           ),
-          const SettingsModuleSections(),
           SettingsSectionHeader(l10n.settingsAbout),
           SettingsGroup(
             children: [
