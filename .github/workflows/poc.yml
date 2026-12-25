@@ -1,0 +1,48 @@
+name: PoC app
+
+# The proof of concept in poc/ is a separate app that never goes to a store.
+# The APK to install is under "Artifacts" on the run's page.
+on:
+  pull_request:
+    paths: ['poc/**', '.github/workflows/poc.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: PoC tests · APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: $/.github/actions/setup-flutter
+        with:
+          java: 'true'
+          packages: 'false'
+
+      - name: Analyze and test
+        working-directory: poc
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build
+        working-directory: poc
+        run: flutter build apk --release --target-platform android-arm64
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: peekshot-poc-apk
+          path: poc/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -8,17 +8,17 @@ marked research-only.
 | What | Licence | Used for |
 |---|---|---|
 | `crypto` (Dart team) | BSD-3-Clause | Signing messages in `packages/peekshot_link` |
-
-Models move here in the PR that adds them.
+| BodyPix 2, converted to 8-bit `.tflite` (Google) | Apache 2.0 | Body parts, in `poc/` only |
+| `flutter_litert` 4.5.0 (Google) | Apache 2.0 | Running the models, in `poc/` only |
+| `camera` 0.12.2 (Flutter team) | BSD-3-Clause | Camera, in `poc/` only |
 
 ## Cleared for the PoC (checked 2026-12-25)
 | What | Licence | Where checked |
 |---|---|---|
-| BodyPix 2 (MobileNet, ResNet50) | Apache 2.0 | `tfjs-models` LICENSE and `body-pix/package.json` |
-| `flutter_litert` 4.5.0 | Apache 2.0 | pub.dev licence tag, publisher google.dev |
 | MediaPipe multiclass selfie segmenter | Apache 2.0 | Google model card |
 
-BodyPix's licence covers the published models; Google's pages don't list the
+BodyPix: checked in the `tfjs-models` LICENSE and `body-pix/package.json`. Its
+licence covers the published models; Google's pages don't list the
 training data in detail.
 
 ## Rejected
