@@ -134,7 +134,6 @@ leaks").
    `test/golden/failures/` (or the CI artifact *golden-failures*); if it's
    intended, `flutter test --update-goldens test/golden` and commit the
    PNGs. Text renders as boxes there on purpose (same on Mac and CI).
-   Make them on Linux, like CI: a Mac draws text about 1px off and CI fails.
 
 **Design before code for big features (Elephant-Goldfish Model)**
 The [EGM plugin](https://github.com/google/elephant-goldfish-model) is pinned
