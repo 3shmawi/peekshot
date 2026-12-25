@@ -1,0 +1,7 @@
+Peekshot — Offline multiplayer AR laser tag using the phone camera
+
+• Feature one: what it does for you
+• Feature two: what it does for you
+• Works in Arabic and English, light and dark mode
+
+Privacy first: we only collect what the app needs. Privacy policy: https://3shmawi.github.io/peekshot/privacy.html

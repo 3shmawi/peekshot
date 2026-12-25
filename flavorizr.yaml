@@ -1,0 +1,23 @@
+app:
+  android:
+    flavorDimensions: "flavor-type"
+
+flavors:
+  staging:
+    app:
+      name: "Peekshot Stg"
+    android:
+      applicationId: "com.mohager.peekshot.stg"
+      icon: "assets/branding/icon_staging.png"
+    ios:
+      bundleId: "com.mohager.peekshot.stg"
+      icon: "assets/branding/icon_staging.png"
+  prod:
+    app:
+      name: "Peekshot"
+    android:
+      applicationId: "com.mohager.peekshot"
+      icon: "assets/branding/icon.png"
+    ios:
+      bundleId: "com.mohager.peekshot"
+      icon: "assets/branding/icon.png"
