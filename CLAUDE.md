@@ -18,8 +18,8 @@ this project. Read it fully before changing code. Feature details live in
 | Backend | None — the app keeps its data on the device — docs/backend.md |
 | REST API | None — add one with `scripts/add_module.sh api` |
 | Dependency injection | Composition root — `lib/core/di/dependencies.dart` creates the long-lived objects once |
-| Monitoring | Sentry (`lib/core/monitoring/`) |
-| Analytics & feature flags | PostHog (`lib/core/analytics/`, `lib/core/feature_flags/`) — not Firebase Analytics |
+| Monitoring | Sentry, crash and error reports only (`lib/core/monitoring/`) |
+| Analytics & feature flags | None: fully offline, no analytics (docs/decisions/0001) |
 | Modules | Sign-in: None · Paid features: None · Push: None · Onboarding: no — add one later with `scripts/add_module.sh` |
 | Routing & deep links | go_router (`lib/core/router/`), scheme `peekshot://`, host `example.com` |
 | UI style | Adaptive (Material / Cupertino) — screens use `AppScaffold`, `AppCard`, `AppIconButton` from `lib/core/ui/app_ui.dart` |
@@ -66,11 +66,11 @@ pass the env file (it blocks `--dart-define-from-file`), so use the script.
 ## Project structure
 ```
 lib/
-  main.dart, bootstrap.dart   start-up: monitoring → backend → analytics → DI → app
+  main.dart, bootstrap.dart   start-up: monitoring → backend → DI → app
   app/                        App (state wiring) + AppShell (MaterialApp.router)
   core/
     adaptive/                 Cupertino on iOS, Material on Android
-    analytics/  feature_flags/  backend/  monitoring/
+    backend/  monitoring/
     config/                   Env (dart-define values), AppFlavor
     di/                       Dependencies — composition root
     router/                   AppRoutes (paths), appRouter, NotFoundPage
@@ -133,6 +133,7 @@ leaks").
    `test/golden/failures/` (or the CI artifact *golden-failures*); if it's
    intended, `flutter test --update-goldens test/golden` and commit the
    PNGs. Text renders as boxes there on purpose (same on Mac and CI).
+   Make them on Linux, like CI: a Mac draws text about 1px off and CI fails.
 
 **Design before code for big features (Elephant-Goldfish Model)**
 The [EGM plugin](https://github.com/google/elephant-goldfish-model) is pinned
@@ -203,7 +204,7 @@ reviewer asking for changes.
 - Paths live in `AppRoutes`; register routes in `app_router.dart`; document
   each path in `docs/deep_links.md`. Navigate with `context.go/push`.
 - Every `GoRoute` has a unique snake_case `name:` (the screen name in
-  analytics and monitoring; checked by `test/core/router/app_router_test.dart`).
+  monitoring; checked by `test/core/router/app_router_test.dart`).
 
 **Data & errors (lib/core/network/)**
 - Repositories never throw to the UI: wrap every call in `guard(() => …)` and
@@ -211,14 +212,14 @@ reviewer asking for changes.
   retries network/timeout/server errors with backoff and reports unexpected
   ones to monitoring.
 - Screens render `LoadingView`, `EmptyView`, `ErrorView(failure, onRetry)`
-  from `lib/core/widgets/state_views.dart`; the offline banner is global.
+  from `lib/core/widgets/state_views.dart`.
 - New failure kinds go in `app_failure.dart` + a message in both ARB files.
 
 **Data, errors, observability**
 - Report caught errors with `Monitoring.captureException(error, stackTrace)`.
-- Analytics events: `Analytics.capture('object_verb', {...})`, snake_case, and
-  list them in the feature doc. No personal data in event properties.
-- Gate risky or unfinished features with `FeatureFlags.isEnabled(Flags.x)`.
+- The app is offline: no analytics or remote feature flags
+  (`test/security/offline_test.dart`). Never put player names, camera data or
+  signatures in errors, tags or breadcrumbs.
 - Backend data goes through `lib/core/backend/backend.dart` (`Backend`), only
   from feature `data/` sources — never from presentation or domain code.
 - No backend in this repo: your API decides who can read and write what (the app's own checks are for UX only, never security); every endpoint change goes in `api/openapi.yaml` first, then `dart run swagger_parser`.
@@ -226,7 +227,7 @@ reviewer asking for changes.
 **Secrets**
 - Nothing secret in the repo or in the app binary. `env/*.json` is
   git-ignored; CI gets values from secrets. Only publishable values
-  (API base URL; PostHog key; Sentry DSN) go in env files.
+  (the Sentry DSN) go in env files.
 
 **Security (tests are mandatory — docs/security.md)**
 - `test/security/` must stay green: no secrets in source/native/website
@@ -267,7 +268,7 @@ reviewer asking for changes.
   the steps in `store/README.md` → "Screenshots and graphics" from the app's
   real screens, the App Store header and search images (`node hero.js`) and
   the "What's new" texts. Describe and show only what is live for every user in prod
-  (check the feature flags). Check the store sizes in Apple's and Google's
+  (check what is switched off in code, e.g. `ReviewPrompt.enabled`). Check the store sizes in Apple's and Google's
   current docs first, and look at every image before committing.
 - It also means filling `store/play_app_content.json` (the Play Console
   "App content" answers, which have no API) from the code, so the owner only
@@ -351,7 +352,7 @@ Send changes for review.
 - [ ] Strings in both ARB files; works in Arabic (RTL) and dark mode
 - [ ] Matches the design (docs/design.md); looks right on a small phone, a large phone and a tablet
 - [ ] Loading / empty / error / offline states; accessible (contrast, large text, labels)
-- [ ] Feature doc written/updated; analytics events listed
+- [ ] Feature doc written/updated
 - [ ] Big feature → spec reviewed with EGM, approved and saved in `docs/designs/`
 - [ ] Setup, CI or secrets changed → `docs/release.md` / `docs/security.md` updated; zizmor and `test/security/` green
 - [ ] Commit message follows Conventional Commits

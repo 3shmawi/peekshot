@@ -5,8 +5,8 @@ Shows the store's own rating sheet (App Store / Google Play in-app review)
 when it's polite to ask:
 - after **5 launches** over at least **3 days**,
 - at most **once every 120 days** and once per launch,
-- only while the PostHog flag **`review_prompt`** is on (off until you
-  create it — turn it on once the app is stable and crash-free),
+- only when `ReviewPrompt.enabled` is true. It is **off** until the MVP is
+  stable; a release turns it on, since the app has no remote flags,
 - never in the same launch as the update prompt.
 
 The stores decide whether the sheet really appears (Apple: at most 3 times
@@ -31,8 +31,3 @@ Tune the rules in `ReviewPolicy` (`lib/core/review/review_prompt.dart`).
 ## Tests
 - `test/core/review/review_prompt_test.dart` — the policy, the flag, once
   per launch, store errors swallowed.
-
-## Analytics events
-| Event | Properties |
-|---|---|
-| `review_prompt_requested` | — |

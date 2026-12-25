@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 /// 288×448 screen, a real phone's name such as `OnePlus8Pro`) that crash
 /// on GPU work and hit the backend while it is cold: in the first apps
 /// made with the kit they sent nearly every crash and 504 in Sentry
-/// (docs/security.md → "Monitoring: only real bugs"). Monitoring and
-/// analytics stay off on them.
+/// (docs/security.md → "Monitoring: only real bugs"). Monitoring stays
+/// off on them.
 ///
 /// Detected the documented way: the system setting `firebase.test.lab` is
 /// "true" (firebase.google.com/docs/test-lab/android/android-studio, read
@@ -25,7 +25,7 @@ abstract final class TestDevice {
   @visibleForTesting
   static set isTestLab(bool value) => _isTestLab = value;
 
-  /// Reads the setting once, at start, before monitoring and analytics.
+  /// Reads the setting once, at start, before monitoring.
   static Future<void> detect() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {

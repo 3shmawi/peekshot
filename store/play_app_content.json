@@ -54,7 +54,7 @@
       ],
       "notes": [
         "List everything that leaves the phone (backend, analytics, monitoring, every SDK) from the code and each SDK's own data-disclosure page.",
-        "Check the analytics and monitoring dashboards for IP or location settings first (PostHog Discard client IP data, Sentry Prevent storing of IP addresses); if they stay on, declare approximate location too."
+        "Check the monitoring dashboard for IP or location settings first (Sentry Prevent storing of IP addresses); if they stay on, declare approximate location too."
       ]
     },
     {

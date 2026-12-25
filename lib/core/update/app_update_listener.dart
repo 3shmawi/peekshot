@@ -27,7 +27,7 @@ class _AppUpdateListenerState extends State<AppUpdateListener> {
   Future<void> _check() async {
     final info = await UpdateService.check();
     if (info == null) {
-      // No update to show: a good moment for the (flagged, rate-limited)
+      // No update to show: a good moment for the (rate-limited)
       // store rating sheet — never both in one launch.
       unawaited(ReviewPrompt.maybeAsk());
       return;

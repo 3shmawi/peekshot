@@ -12,4 +12,4 @@
 - [ ] Matches the design (`docs/design.md`); loading / empty / error / offline states
 - [ ] Accessible (`tester.expectAccessible()`), RTL and dark mode checked
 - [ ] Strings in both ARB files
-- [ ] `docs/features/<feature>.md` updated; analytics events listed
+- [ ] `docs/features/<feature>.md` updated

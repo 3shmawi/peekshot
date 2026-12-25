@@ -38,13 +38,6 @@ cat > "docs/features/$name.md" <<DOC
 - Data sources: <!-- None tables/collections, APIs, local storage -->
 - Routes / deep links: <!-- add to AppRoutes and docs/deep_links.md -->
 
-## Analytics events
-| Event | When | Properties |
-|---|---|---|
-
-## Feature flags
-<!-- Flags.* used to gate this feature, if any -->
-
 ## Tests
 - Unit: \`test/features/$name/\`
 - Widget: \`test/features/$name/presentation/\`

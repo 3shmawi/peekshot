@@ -31,13 +31,6 @@
       }
     }
   },
-  "consentTitle": "Help improve Peekshot?",
-  "consentBody": "With your OK we collect anonymous usage data — which screens and features are used — to make the app better. No ads, never sold. You can change this any time in Settings → Privacy.",
-  "consentAllow": "Allow",
-  "consentDeny": "Don't allow",
-  "settingsPrivacySection": "Privacy",
-  "settingsUsageData": "Share usage data",
-  "settingsUsageDataHelp": "Anonymous: which screens and features are used.",
   "updateOptionalTitle": "Update available",
   "updateForceTitle": "Update required",
   "updateForceMessage": "This version is no longer supported. Please update to continue.",
@@ -58,7 +51,6 @@
   "notFoundTitle": "Page not found",
   "notFoundGoHome": "Go to home",
   "retry": "Try again",
-  "offlineBanner": "You're offline. Some content may be out of date.",
   "errorNetwork": "No internet connection. Check your connection and try again.",
   "errorTimeout": "This is taking too long. Please try again.",
   "errorUnauthorized": "You don't have access to this. Please sign in again.",

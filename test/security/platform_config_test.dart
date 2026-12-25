@@ -56,7 +56,12 @@ void main() {
         RegExp(r'<key>NSPrivacyTracking</key>\s*<false/>').hasMatch(xml),
         isTrue,
       );
-      expect(xml, contains('NSPrivacyCollectedDataTypeProductInteraction'));
+      // Crash and error reports are the only data collected.
+      expect(xml, contains('NSPrivacyCollectedDataTypeCrashData'));
+      expect(
+        xml,
+        isNot(contains('NSPrivacyCollectedDataTypeProductInteraction')),
+      );
       expect(xml, contains('NSPrivacyAccessedAPICategoryUserDefaults'));
       // Only files in the Resources build phase reach the app bundle.
       final project = File('ios/Runner.xcodeproj/project.pbxproj')

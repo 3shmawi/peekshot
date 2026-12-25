@@ -1,9 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:in_app_review/in_app_review.dart';
-import 'package:peekshot/core/analytics/analytics.dart';
-import 'package:peekshot/core/feature_flags/feature_flags.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// When asking for a store rating is polite: after the user has come back
@@ -39,12 +35,15 @@ class ReviewPolicy {
 }
 
 /// The store's own rating sheet (`in_app_review`), shown at most once per
-/// launch and only when [ReviewPolicy] allows it and the PostHog flag
-/// `review_prompt` is on (off by default: turn it on once the app is
-/// stable). Call [maybeAsk] right after a happy moment (a task finished,
+/// launch and only when [ReviewPolicy] allows it and [enabled] is true.
+/// Call [maybeAsk] right after a happy moment (a task finished,
 /// a goal reached); the kit also tries once per launch when no update
 /// dialog was shown (`core/update/app_update_listener.dart`).
 abstract final class ReviewPrompt {
+  /// Off until the MVP is stable; turned on by a release, since the app has
+  /// no remote flags.
+  static const enabled = false;
+
   static const _launchesKey = 'review.launches';
   static const _firstLaunchKey = 'review.first_launch';
   static const _lastAskedKey = 'review.last_asked';
@@ -63,8 +62,7 @@ abstract final class ReviewPrompt {
   static Future<bool> Function() isAvailable = InAppReview.instance.isAvailable;
 
   @visibleForTesting
-  static Future<bool> Function() flagEnabled = () =>
-      FeatureFlags.isEnabled(Flags.reviewPrompt);
+  static Future<bool> Function() flagEnabled = () async => enabled;
 
   /// Counts this launch (core/di/dependencies.dart).
   static Future<void> recordLaunch(
@@ -103,7 +101,6 @@ abstract final class ReviewPrompt {
       _askedThisLaunch = true;
       await prefs.setInt(_lastAskedKey, time.millisecondsSinceEpoch);
       await request();
-      unawaited(Analytics.capture('review_prompt_requested'));
       return true;
     } on Exception {
       // A rating sheet is never worth an error.
