@@ -78,6 +78,7 @@ lib/
     update/                   version-update gate (optional / force)
   features/<feature>/         one folder per feature (layers below)
   l10n/                       app_en.arb (template), app_ar.arb, gen/ (generated)
+packages/peekshot_link/       offline network engine, plain Dart: `cd packages/peekshot_link && dart test`
 test/                         mirrors lib/  ·  test/helpers/pump_app.dart
 integration_test/             end-to-end flows on a device
 docs/                         feature docs, decisions, release, deep links

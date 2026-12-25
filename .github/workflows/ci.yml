@@ -44,6 +44,10 @@ jobs:
       - name: Unit, widget, golden & security tests
         run: flutter test --coverage
 
+      - name: Local network engine tests
+        working-directory: packages/peekshot_link
+        run: dart test
+
       # A failing golden writes the expected / actual / diff images here.
       - name: Golden differences
         if: failure()
@@ -173,7 +177,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           if git diff --name-only "origin/$BASE_REF...HEAD" \
-            | grep -qE '^(lib/|ios/|android/|integration_test/|assets/|env/|l10n\.yaml$|pubspec\.(yaml|lock)$|\.fvmrc$|\.github/workflows/ci\.yml$|\.github/actions/)'; then
+            | grep -qE '^(lib/|packages/|ios/|android/|integration_test/|assets/|env/|l10n\.yaml$|pubspec\.(yaml|lock)$|\.fvmrc$|\.github/workflows/ci\.yml$|\.github/actions/)'; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "app=false" >> "$GITHUB_OUTPUT"
